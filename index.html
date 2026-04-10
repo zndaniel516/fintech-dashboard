@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fintech">
+    <meta name="theme-color" content="#00ff99">
+    <title>Fintech Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            padding-bottom: 70px;
+        }
+
+        .header {
+            background: #111;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 2px solid #00ff99;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .date {
+            font-size: 13px;
+            color: #00ff99;
+            margin-top: 5px;
+        }
+
+        .motivation {
+            background: linear-gradient(135deg, #00ff99, #00cc77);
+            color: #000;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            font-style: italic;
+        }
+
+        /* Acumulado mensual */
+        .monthly-total {
+            background: #111;
+            padding: 15px;
+            margin: 15px;
+            border-radius: 12px;
+            border: 2px solid #00ff99;
+        }
+
+        .monthly-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #00ff99;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .monthly-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .monthly-item {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .monthly-item.completado {
+            background: rgba(0, 255, 153, 0.15);
+            border: 1px solid #00ff99;
+        }
+
+        .monthly-item.incompleto {
+            background: rgba(255, 240, 0, 0.15);
+            border: 1px solid #fff000;
+        }
+
+        .monthly-item.no-logrado {
+            background: rgba(255, 0, 85, 0.15);
+            border: 1px solid #ff0055;
+        }
+
+        .monthly-number {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .monthly-label {
+            font-size: 11px;
+            margin-top: 3px;
+            opacity: 0.8;
+        }
+
+        /* Pestañas */
+        .tabs {
+            display: flex;
+            background: #111;
+            border-bottom: 2px solid #222;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #00ff99;
+            border-bottom-color: #00ff99;
+        }
+
+        .content {
+            display: none;
+            padding: 20px;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        /* REGISTRO - 3 cuadros verticales */
+        .register-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            height: calc(100vh - 350px);
+        }
+
+        .register-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.2s;
+        }
+
+        .register-box:active {
+            opacity: 0.7;
+        }
+
+        .box-completado {
+            background: #00ff99;
+            color: #000;
+        }
+
+        .box-incompleto {
+            background: #fff000;
+            color: #000;
+        }
+
+        .box-no-logrado {
+            background: #ff0055;
+            color: #fff;
+        }
+
+        .box-label {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .box-counter {
+            font-size: 48px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        /* RESUMEN */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .summary-card.completado {
+            background: rgba(0, 255, 153, 0.15);
+            border: 2px solid #00ff99;
+        }
+
+        .summary-card.incompleto {
+            background: rgba(255, 240, 0, 0.15);
+            border: 2px solid #fff000;
+        }
+
+        .summary-card.no-logrado {
+            background: rgba(255, 0, 85, 0.15);
+            border: 2px solid #ff0055;
+        }
+
+        .summary-number {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid;
+            border-radius: 12px;
+            background: transparent;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-rest {
+            border-color: #00ff99;
+            color: #00ff99;
+        }
+
+        .btn-undo {
+            border-color: #fff000;
+            color: #fff000;
+        }
+
+        .btn-clear {
+            border-color: #ff0055;
+            color: #ff0055;
+        }
+
+        /* HISTORIAL */
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .btn-add {
+            padding: 10px 20px;
+            background: #00ff99;
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .day-card {
+            background: #111;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #222;
+            margin-bottom: 10px;
+        }
+
+        .day-card.rest {
+            background: rgba(0, 255, 153, 0.05);
+            border-color: #00ff99;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .day-date {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .rest-badge {
+            display: inline-block;
+            background: #00ff99;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        .day-actions button {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .day-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .stat {
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat.completado {
+            background: rgba(0, 255, 153, 0.2);
+            color: #00ff99;
+        }
+
+        .stat.incompleto {
+            background: rgba(255, 240, 0, 0.2);
+            color: #fff000;
+        }
+
+        .stat.no-logrado {
+            background: rgba(255, 0, 85, 0.2);
+            color: #ff0055;
+        }
+
+        .btn-whatsapp {
+            width: 100%;
+            padding: 10px;
+            background: #25D366;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #111;
+            border-radius: 20px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid #00ff99;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00ff99;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #00ff99;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(0, 255, 153, 0.1);
+            border-radius: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #00ff99;
+            cursor: pointer;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .input-label {
+            text-align: center;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-btn.primary {
+            background: #00ff99;
+            color: #000;
+        }
+
+        .modal-btn.secondary {
+            background: transparent;
+            border: 2px solid #ff0055;
+            color: #ff0055;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #000;
+            padding: 12px;
+            text-align: center;
+            border-top: 1px solid #222;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .footer span {
+            color: #00ff99;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💳 Fintech Pro</h1>
+        <div class="date" id="currentDate"></div>
+    </div>
+
+    <div class="motivation" id="motivation"></div>
+
+    <div class="monthly-total">
+        <div class="monthly-title">📊 ACUMULADO DEL MES</div>
+        <div class="monthly-grid">
+            <div class="monthly-item completado">
+                <div class="monthly-number" id="monthlyCompletado">0</div>
+                <div class="monthly-label">Completados</div>
+            </div>
+            <div class="monthly-item incompleto">
+                <div class="monthly-number" id="monthlyIncompleto">0</div>
+                <div class="monthly-label">Incompletos</div>
+            </div>
+            <div class="monthly-item no-logrado">
+                <div class="monthly-number" id="monthlyNoLogrado">0</div>
+                <div class="monthly-label">No Logrados</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab(0)">Registro</button>
+        <button class="tab" onclick="switchTab(1)">Resumen</button>
+        <button class="tab" onclick="switchTab(2)">Historial</button>
+    </div>
+
+    <!-- REGISTRO -->
+    <div class="content active">
+        <div class="register-grid">
+            <div class="register-box box-completado" onclick="register('completado')">
+                <div class="box-label">✅ COMPLETADO</div>
+                <div class="box-counter" id="counterCompletado">0</div>
+            </div>
+            <div class="register-box box-incompleto" onclick="register('incompleto')">
+                <div class="box-label">⚠️ INCOMPLETO</div>
+                <div class="box-counter" id="counterIncompleto">0</div>
+            </div>
+            <div class="register-box box-no-logrado" onclick="register('no_logrado')">
+                <div class="box-label">❌ NO SE LOGRÓ</div>
+                <div class="box-counter" id="counterNoLogrado">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="content">
+        <h3 style="margin-bottom: 15px;">Resumen de Hoy</h3>
+        <div class="summary-grid">
+            <div class="summary-card completado">
+                <div class="summary-number" id="resumenCompletado">0</div>
+                <div class="summary-label">Completados</div>
+            </div>
+            <div class="summary-card incompleto">
+                <div class="summary-number" id="resumenIncompleto">0</div>
+                <div class="summary-label">Incompletos</div>
+            </div>
+            <div class="summary-card no-logrado">
+                <div class="summary-number" id="resumenNoLogrado">0</div>
+                <div class="summary-label">No Logrados</div>
+            </div>
+        </div>
+        <button class="btn btn-rest" onclick="markTodayAsRest()">😴 Marcar Hoy como Descanso</button>
+        <button class="btn btn-undo" onclick="undo()">↩️ Deshacer Último</button>
+        <button class="btn btn-clear" onclick="clearAll()">🗑️ Borrar Todo</button>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="content">
+        <div class="history-header">
+            <h3>Últimos 30 Días</h3>
+            <button class="btn-add" onclick="openModal()">+ Agregar Día</button>
+        </div>
+        <div id="historyList"></div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">Agregar Día Pasado</div>
+            <div class="form-group">
+                <label class="form-label">Fecha</label>
+                <input type="date" class="form-input" id="modalDate">
+            </div>
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="modalIsRest">
+                    <label for="modalIsRest">😴 Día de descanso</label>
+                </div>
+            </div>
+            <div class="form-group" id="modalInputs">
+                <label class="form-label">Trámites</label>
+                <div class="input-grid">
+                    <div>
+                        <input type="number" class="form-input" id="modalCompletado" min="0" value="0" placeholder="0">
+                        <div class="input-label" style="color: #00ff99;">Completados</div>
+                    </div>
+                    <div>
+                        <input type="number" class="form-input" id="modalIncompleto" min="0" value="0" placeholder="0">
+                        <div class="input-label" style="color: #fff000;">Incompletos</div>
+                    </div>
+                    <div>
+                        <input type="number" class="form-input" id="modalNoLogrado" min="0" value="0" placeholder="0">
+                        <div class="input-label" style="color: #ff0055;">No Logrados</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn primary" onclick="saveModal()">Guardar</button>
+                <button class="modal-btn secondary" onclick="closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Design by <span>Daniel Zavaleta</span> ✨
+    </div>
+
+    <script>
+        const KEY = 'fintech_mensual_v1';
+        let data = { days: {} };
+        let editing = null;
+
+        const motivations = [
+            "💪 Cada trámite completado es un paso hacia tu éxito",
+            "🚀 Tu esfuerzo de hoy es tu recompensa de mañana",
+            "⭐ La constancia convierte lo ordinario en extraordinario",
+            "🎯 Enfócate en el progreso, no en la perfección",
+            "💎 Tu trabajo duro siempre da resultados",
+            "🔥 Hoy es un gran día para cerrar trámites",
+            "🌟 El éxito se construye día a día",
+            "💼 Profesionalismo y dedicación te llevarán lejos",
+            "🏆 Cada cliente satisfecho es una victoria",
+            "✨ Tu actitud determina tu altitud"
+        ];
+
+        function getToday() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        function getCurrentMonth() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        }
+
+        function formatDate(str) {
+            const [y,m,d] = str.split('-');
+            const date = new Date(+y, +m-1, +d);
+            const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+            const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+            return `${days[date.getDay()]}, ${d} de ${months[date.getMonth()]} ${y}`;
+        }
+
+        function getMotivation() {
+            const today = getToday();
+            const hash = today.split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0);
+            return motivations[Math.abs(hash) % motivations.length];
+        }
+
+        function getMonthlyTotal() {
+            const month = getCurrentMonth();
+            let total = { completado: 0, incompleto: 0, no_logrado: 0 };
+            
+            Object.keys(data.days).forEach(date => {
+                if (date.startsWith(month) && !data.days[date].isRest) {
+                    total.completado += data.days[date].completado;
+                    total.incompleto += data.days[date].incompleto;
+                    total.no_logrado += data.days[date].no_logrado;
+                }
+            });
+            
+            return total;
+        }
+
+        function load() {
+            const s = localStorage.getItem(KEY);
+            if (s) data = JSON.parse(s);
+        }
+
+        function save() {
+            localStorage.setItem(KEY, JSON.stringify(data));
+        }
+
+        function getDay(date) {
+            if (!data.days[date]) {
+                data.days[date] = { 
+                    completado: 0, 
+                    incompleto: 0, 
+                    no_logrado: 0, 
+                    history: [],
+                    isRest: false
+                };
+            }
+            return data.days[date];
+        }
+
+        function register(type) {
+            const today = getToday();
+            const day = getDay(today);
+            
+            if (day.isRest) {
+                alert('Este día está marcado como descanso. Desmárcalo primero.');
+                return;
+            }
+            
+            day[type]++;
+            day.history.push({ type, ts: Date.now() });
+            save();
+            render();
+        }
+
+        function markTodayAsRest() {
+            const today = getToday();
+            const day = getDay(today);
+            
+            if (day.completado + day.incompleto + day.no_logrado > 0) {
+                if (!confirm('Este día tiene trámites registrados. ¿Marcar como descanso de todas formas?')) {
+                    return;
+                }
+            }
+            
+            day.isRest = !day.isRest;
+            
+            if (day.isRest) {
+                day.completado = 0;
+                day.incompleto = 0;
+                day.no_logrado = 0;
+                day.history = [];
+            }
+            
+            save();
+            render();
+            alert(day.isRest ? '😴 Día marcado como descanso' : '✅ Día desmarcado como descanso');
+        }
+
+        function undo() {
+            const today = getToday();
+            const day = data.days[today];
+            if (!day || !day.history.length) {
+                alert('No hay nada que deshacer');
+                return;
+            }
+            const last = day.history.pop();
+            day[last.type]--;
+            save();
+            render();
+        }
+
+        function clearAll() {
+            if (confirm('¿Borrar TODO el historial?')) {
+                data = { days: {} };
+                save();
+                render();
+            }
+        }
+
+        function openModal(date = null) {
+            editing = date;
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modalTitle');
+            const input = document.getElementById('modalDate');
+            const isRestCheck = document.getElementById('modalIsRest');
+            const inputs = document.getElementById('modalInputs');
+            
+            if (date) {
+                title.textContent = 'Editar Día';
+                input.value = date;
+                const d = data.days[date];
+                document.getElementById('modalCompletado').value = d.completado;
+                document.getElementById('modalIncompleto').value = d.incompleto;
+                document.getElementById('modalNoLogrado').value = d.no_logrado;
+                isRestCheck.checked = d.isRest || false;
+                inputs.style.display = d.isRest ? 'none' : 'block';
+            } else {
+                title.textContent = 'Agregar Día Pasado';
+                input.value = '';
+                input.max = getToday();
+                document.getElementById('modalCompletado').value = 0;
+                document.getElementById('modalIncompleto').value = 0;
+                document.getElementById('modalNoLogrado').value = 0;
+                isRestCheck.checked = false;
+                inputs.style.display = 'block';
+            }
+            
+            isRestCheck.onchange = function() {
+                inputs.style.display = this.checked ? 'none' : 'block';
+            };
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            editing = null;
+        }
+
+        function saveModal() {
+            const date = document.getElementById('modalDate').value;
+            if (!date) {
+                alert('Selecciona una fecha');
+                return;
+            }
+            
+            const isRest = document.getElementById('modalIsRest').checked;
+            
+            data.days[date] = {
+                completado: isRest ? 0 : (+document.getElementById('modalCompletado').value || 0),
+                incompleto: isRest ? 0 : (+document.getElementById('modalIncompleto').value || 0),
+                no_logrado: isRest ? 0 : (+document.getElementById('modalNoLogrado').value || 0),
+                history: [],
+                isRest: isRest
+            };
+            
+            save();
+            render();
+            closeModal();
+        }
+
+        function deleteDay(date) {
+            if (confirm(`¿Borrar ${formatDate(date)}?`)) {
+                delete data.days[date];
+                save();
+                render();
+            }
+        }
+
+        function shareWhatsApp(date) {
+            const day = data.days[date];
+            const monthly = getMonthlyTotal();
+            const totalDay = day.completado + day.incompleto + day.no_logrado;
+            const totalMonth = monthly.completado + monthly.incompleto + monthly.no_logrado;
+            
+            let msg = `📊 *Reporte Fintech - ${formatDate(date)}*\n\n`;
+            
+            if (day.isRest) {
+                msg += `😴 *DÍA DE DESCANSO*\n\n`;
+            } else {
+                msg += `*Día específico:*\n` +
+                       `✅ Completados: ${day.completado}\n` +
+                       `⚠️ Incompletos: ${day.incompleto}\n` +
+                       `❌ No Logrados: ${day.no_logrado}\n` +
+                       `📈 Total día: ${totalDay} trámites\n\n`;
+            }
+            
+            msg += `*Acumulado del mes:*\n` +
+                   `✅ Completados: ${monthly.completado}\n` +
+                   `⚠️ Incompletos: ${monthly.incompleto}\n` +
+                   `❌ No Logrados: ${monthly.no_logrado}\n` +
+                   `📈 Total mes: ${totalMonth} trámites\n\n` +
+                   `💼 Design by Daniel Zavaleta ✨`;
+            
+            const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        function switchTab(i) {
+            document.querySelectorAll('.tab').forEach((t, idx) => {
+                t.classList.toggle('active', idx === i);
+            });
+            document.querySelectorAll('.content').forEach((c, idx) => {
+                c.classList.toggle('active', idx === i);
+            });
+        }
+
+        function render() {
+            document.getElementById('currentDate').textContent = formatDate(getToday());
+            document.getElementById('motivation').textContent = getMotivation();
+            
+            const today = getToday();
+            const d = data.days[today] || { completado: 0, incompleto: 0, no_logrado: 0, isRest: false };
+            
+            // Acumulado mensual
+            const monthly = getMonthlyTotal();
+            document.getElementById('monthlyCompletado').textContent = monthly.completado;
+            document.getElementById('monthlyIncompleto').textContent = monthly.incompleto;
+            document.getElementById('monthlyNoLogrado').textContent = monthly.no_logrado;
+            
+            // Contadores en los cuadros
+            document.getElementById('counterCompletado').textContent = d.isRest ? '😴' : d.completado;
+            document.getElementById('counterIncompleto').textContent = d.isRest ? '😴' : d.incompleto;
+            document.getElementById('counterNoLogrado').textContent = d.isRest ? '😴' : d.no_logrado;
+            
+            // Resumen
+            document.getElementById('resumenCompletado').textContent = d.isRest ? '😴' : d.completado;
+            document.getElementById('resumenIncompleto').textContent = d.isRest ? '😴' : d.incompleto;
+            document.getElementById('resumenNoLogrado').textContent = d.isRest ? '😴' : d.no_logrado;
+            
+            // Historial
+            const dates = Object.keys(data.days).sort().reverse().slice(0, 30);
+            const list = document.getElementById('historyList');
+            
+            if (!dates.length) {
+                list.innerHTML = '<div style="text-align:center;padding:40px;color:#666;">Sin datos</div>';
+                return;
+            }
+            
+            list.innerHTML = dates.map(date => {
+                const day = data.days[date];
+                const isToday = date === today;
+                return `
+                    <div class="day-card ${day.isRest ? 'rest' : ''}" style="${isToday ? 'border-color:#00ff99;' : ''}">
+                        <div class="day-header">
+                            <div class="day-date">
+                                ${isToday ? '📍 ' : ''}${formatDate(date)}
+                                ${day.isRest ? '<span class="rest-badge">😴 DÍA DE DESCANSO</span>' : ''}
+                            </div>
+                            <div class="day-actions">
+                                <button onclick="openModal('${date}')">✏️</button>
+                                <button onclick="deleteDay('${date}')">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="day-stats">
+                            <div class="stat completado">✅ ${day.isRest ? '😴' : day.completado}</div>
+                            <div class="stat incompleto">⚠️ ${day.isRest ? '😴' : day.incompleto}</div>
+                            <div class="stat no-logrado">❌ ${day.isRest ? '😴' : day.no_logrado}</div>
+                        </div>
+                        <button class="btn-whatsapp" onclick="shareWhatsApp('${date}')">
+                            📤 Enviar Reporte por WhatsApp
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        load();
+        render();
+    </script>
+</body>
+</html>
